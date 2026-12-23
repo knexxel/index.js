@@ -12,15 +12,14 @@
 
         <div class="space-y-6">
             <% posts.forEach((post)=> { %>
-                <a href="/blog/<%= post.slug %>"
+                <a href="/blog/<%= encodeURIComponent(post.slug) %>"
                     class="group flex flex-col md:flex-row md:items-baseline md:justify-between no-underline cursor-pointer">
                     <span class="text-lg text-foreground link-underline font-medium transition-colors">
                         <%= post.metadata.title %>
                     </span>
 
                     <span class="text-muted text-sm md:text-base mt-1 md:mt-0 whitespace-nowrap md:ml-6 font-normal">
-                        <%= post.metadata.date.toLocaleDateString('en-US',{ year:'numeric', month:'short', day:'numeric'
-                            }) %>
+                        <%= post.metadata.date ? post.metadata.date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }) : '' %>
                     </span>
                 </a>
                 <% }); %>
