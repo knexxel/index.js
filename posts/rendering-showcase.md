@@ -1,5 +1,5 @@
 ---
-title: Rendering Showcase
+title: rendering showcase
 date: 2026-11-16
 ---
 

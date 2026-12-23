@@ -152,3 +152,8 @@ body {
     white-space: nowrap;
   }
 }
+
+.prose li:has(> input[type="checkbox"]),
+.prose li:has(> p > input[type="checkbox"]) {
+  list-style: none;
+}

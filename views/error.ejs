@@ -1,9 +1,9 @@
 <%- include('head') %>
 
-<body class="bg-black text-white flex items-center justify-center h-screen">
+<main class="flex flex-1 items-center justify-center">
 
     <div class="text-center space-y-4">
-        <h1 class="text-6xl font-bold">404</h1>
+        <h1 class="text-6xl font-bold"><%= status %></h1>
         <p class="text-lg text-muted"><%= message %></p>
         <p class="text-sm text-gray-500">URL: <%= url %></p>
 
@@ -11,6 +11,8 @@
             Go to Homepage
         </a>
     </div>
+
+</main>
 
 </body>
 </html>

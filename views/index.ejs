@@ -25,7 +25,7 @@
                 <% } %>
 
                     <% posts.forEach((post)=> { %>
-                        <a href="/blog/<%= post.slug %>"
+                        <a href="/blog/<%= encodeURIComponent(post.slug) %>"
                             class="group flex flex-col md:flex-row md:items-baseline md:justify-between no-underline cursor-pointer">
                             <span class="text-lg text-foreground link-underline font-medium transition-colors">
                                 <%= post.metadata.title %>
@@ -33,20 +33,17 @@
 
                             <span
                                 class="text-muted text-sm md:text-base mt-1 md:mt-0 whitespace-nowrap md:ml-6 font-normal">
-                                <%= post.metadata.date.toLocaleDateString('en-US',{ year:'numeric', month:'short',
-                                    day:'numeric' }) %>
+                                <%= post.metadata.date ? post.metadata.date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }) : '' %>
                             </span>
                         </a>
                         <% }); %>
         </div>
 
-        <% if (hasMore) { %>
-            <div class="mt-6">
-                <a href="/blog" class="text-foreground link-underline text-lg no-underline">
-                    All posts &rarr;
-                </a>
-            </div>
-            <% } %>
+        <div class="mt-6">
+            <a href="https://kazehaya.vercel.app/blog" class="text-foreground link-underline text-lg no-underline">
+                all posts &#8599;
+            </a>
+        </div>
 
                 <h2 class="text-3xl font-bold text-white mb-4 tracking-tight mt-16">Links</h2>
 
