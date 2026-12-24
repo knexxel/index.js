@@ -110,3 +110,72 @@ test('api entry starts a local server', async () => {
 
   assert.match(output, /Server running at http:\/\/localhost:34567/i);
 });
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const withPosts = async (files, run) => {
+  const paths = Object.keys(files).map((name) => path.join(__dirname, '..', 'posts', name));
+  Object.values(files).forEach((body, i) => fs.writeFileSync(paths[i], body, { flag: 'wx' }));
+  const { server, port } = await startServer();
+  try {
+    await run(async (url) => {
+      const response = await fetch(`http://127.0.0.1:${port}${url}`);
+      return { status: response.status, html: await response.text() };
+    });
+  } finally {
+    paths.forEach((file) => fs.rmSync(file, { force: true }));
+    await new Promise((resolve) => server.close(resolve));
+  }
+};
+
+const post = (title, body = 'text') => `---\ntitle: ${title}\n---\n${body}\n`;
+
+test('code indentation, task lists and nesting are preserved', async () => {
+  const body = '```py\ndef f():\n    return 1\n```\n\n```md\n- [x] literal\n```\n\n- [x] done\n- [ ] open\n  - child\n\n<input type="text">';
+  await withPosts({ 'zz-markdown.md': post('markdown', body) }, async (get) => {
+    const { html } = await get('/blog/zz-markdown');
+    assert.match(html, /\n    return 1/);
+    assert.match(html, /- \[x\] literal/);
+    assert.equal(html.match(/type="checkbox"/g).length, 2);
+    assert.equal(html.match(/checked/g).length, 1);
+    assert.equal(html.match(/<ul>/g).length, 2);
+    assert.doesNotMatch(html, /type="text"/);
+  });
+});
+
+test('listed posts open, including unusual filenames', async () => {
+  await withPosts({ 'zz my post.md': post('spaced'), 'zz-upper.MD': post('upper'), 'zz-v1.2.md': post('dotted') }, async (get) => {
+    for (const url of ['/blog/zz%20my%20post', '/blog/zz-upper', '/blog/zz-v1.2']) {
+      assert.equal((await get(url)).status, 200, url);
+    }
+    const list = await get('/blog');
+    assert.match(list.html, /href="\/blog\/zz%20my%20post"/);
+    assert.doesNotMatch(list.html, /1970/);
+  });
+});
+
+test('unlisted and broken posts are not served', async () => {
+  await withPosts({ 'zz-broken.md': post('bad: yaml: here') }, async (get) => {
+    for (const url of ['/blog/do-not-render', '/blog/zz-broken', '/blog/zz-broken']) {
+      assert.equal((await get(url)).status, 404, url);
+    }
+  });
+});
+
+test('malformed URL gives a clean 400 with one body tag', async () => {
+  await withPosts({}, async (get) => {
+    const { status, html } = await get('/blog/%E0%A4%A');
+    assert.equal(status, 400);
+    assert.doesNotMatch(html, /node_modules/);
+    assert.equal(html.match(/<body/g).length, 1);
+  });
+});
+
+test('home page links to this site\'s own post list', async () => {
+  await withPosts({}, async (get) => {
+    const { html } = await get('/');
+    assert.match(html, /href="\/blog"/);
+    assert.match(html, /<title>\s*皇帝 \| Emperor\s*<\/title>/);
+  });
+});
