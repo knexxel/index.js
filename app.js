@@ -115,6 +115,7 @@ app.get('/', (req, res) => {
 
     res.render('index', {
       title: '皇帝 | Emperor',
+      url: req.get('host'),
       posts: recentWithUrls
     });
   } catch (err) {
